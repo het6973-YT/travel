@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMTg2MDMxNDgwMzY4NzYzNDgxMSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Y1ZDU3ZGY1MDQ0MTY5MTdfMjAyN19rYW5zYWlfd2ludGVyX3RyaXAuaHRtbC03NjMifSwiZXhwIjoxNzk3MTcwMDU2LCJpYXQiOjE3OTcxNjY0NTYsImFsZyI6IlJTMjU2In0.oYksNg23tPc2dfIq89BbUsl4-GY8PXKklMCG8ULxIaTP8UeC9F34W4oNB0KlSOEwTyKc5hght5PUaacJ-VZ6fjbiwvcyDllRUhwlMlKwoFebbAaOc6Hc27edfOKk14s0WG8MG5jQGI-53RVAl8LQ_G0G2ViwEJ-rJzWVMJ6hSN7by7BUMO1a6-k9Qo3lvhHN1TSopmqsgZCxbTrNzJqD0qwGlZX5mq0fRJtedSg7d6GkfHvuunJrAgKOLXjRa6J4NbqbcK1HIVZe4r53hkcDb_lrxnhyggHt8ldL1hJF0o0q6rBpBiUI8WVkHAdpk8J5K9Q97fbIYSlF3c1jNLTHpg","c_f5d57df504416917_2027_kansai_winter_trip.html-763")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 關西六天五夜冬日家庭行｜互動行程規劃表</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F7F9;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Noto Sans TC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.top-0{top:0px}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-10{margin-top:2.5rem}.mb-1\.5{margin-bottom:0.375rem}.ml-auto{margin-left:auto}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-\[64px\]{min-width:64px}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-180{--tw-rotate:180deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-x-2{column-gap:0.5rem}.gap-y-0\.5{row-gap:0.125rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-amber-400\/90{border-color:rgb(251 191 36 / 0.9)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-indigo-200\/70{border-color:rgb(199 210 254 / 0.7)}.border-indigo-400\/30{border-color:rgb(129 140 248 / 0.3)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/60{border-color:rgb(51 65 85 / 0.6)}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/60{border-color:rgb(253 230 138 / 0.6)}.border-sky-100{--tw-border-opacity:1;border-color:rgb(224 242 254 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/60{background-color:rgb(238 242 255 / 0.6)}.bg-indigo-500\/20{background-color:rgb(99 102 241 / 0.2)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200\/80{background-color:rgb(226 232 240 / 0.8)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50\/50{background-color:rgb(255 251 235 / 0.5)}.bg-sky-50\/70{background-color:rgb(240 249 255 / 0.7)}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-50{--tw-gradient-from:#fffbeb var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 251 235 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-800{--tw-gradient-from:#1e293b var(--tw-gradient-from-position);--tw-gradient-to:rgb(30 41 59 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-indigo-900{--tw-gradient-to:rgb(49 46 129 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #312e81 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-orange-50{--tw-gradient-to:rgb(255 247 237 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fff7ed var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-50{--tw-gradient-to:#fffbeb var(--tw-gradient-to-position)}.to-slate-800{--tw-gradient-to:#1e293b var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-2{padding:0.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1{padding-bottom:0.25rem}.pb-20{padding-bottom:5rem}.pb-5{padding-bottom:1.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-6{padding-top:1.5rem}.pl-1{padding-left:0.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-100{--tw-text-opacity:1;color:rgb(224 231 255 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129 / var(--tw-text-opacity, 1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.decoration-orange-500{-webkit-text-decoration-color:#f97316;text-decoration-color:#f97316}.decoration-2{text-decoration-thickness:2px}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.opacity-60{opacity:0.6}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:border-sky-300:hover{--tw-border-opacity:1;border-color:rgb(125 211 252 / var(--tw-border-opacity, 1))}.hover\:border-indigo-300:hover{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50\/40:hover{background-color:rgb(238 242 255 / 0.4)}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50\/60:hover{background-color:rgb(248 250 252 / 0.6)}.hover\:text-sky-800:hover{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-indigo-800:hover{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:text-red-600:hover{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}.focus\:ring-amber-400:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(251 191 36 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:opacity-30:disabled{opacity:0.3}@media (min-width: 640px){.sm\:ml-0{margin-left:0px}.sm\:inline{display:inline}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-col{flex-direction:column}.sm\:items-start{align-items:flex-start}.sm\:border-t-0{border-top-width:0px}.sm\:p-5{padding:1.25rem}.sm\:pt-0{padding-top:0px}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
+<body class="antialiased min-h-screen pb-20">
+
+  <!-- 頂部固定標題與操作列 -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white shadow-md border-b border-slate-700/60">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"></path>
+          </svg>
+        </span>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-wide leading-tight">2027 關西冬日家庭行</h1>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-300">
+            <span>2027/01/26 (二) – 01/31 (日)｜3大1小</span>
+            <span id="save-status" class="inline-flex items-center gap-1 text-emerald-300 font-medium">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+              已自動儲存
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 操作按鈕群 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportUpdatedHTML()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs sm:text-sm font-medium transition shadow-sm" title="將所有最新修改打包成獨立 HTML 檔傳給家人">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span>匯出最新 HTML 檔</span>
+        </button>
+        <button onclick="copyLineSummary()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-medium transition shadow-sm" title="複製整齊的文字行程貼到 LINE 群組">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+          <span>複製 LINE 文字</span>
+        </button>
+        <button onclick="openResetModal()" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 hover:text-white text-xs sm:text-sm transition border border-slate-700" title="還原為初始預設行程">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          <span class="hidden sm:inline">還原預設</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 一、航班與住宿總覽卡片 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-800 via-indigo-900 to-slate-800 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <h2 class="font-bold text-base sm:text-lg">航班與住宿總覽</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-white/15 text-indigo-100 font-medium">6 天 5 夜・3 大 1 小家庭行</span>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="text-xs font-semibold text-slate-500 mb-1">✈️ 去程航班</div>
+          <div class="font-bold text-slate-800 text-base">亞洲航空 AirAsia</div>
+          <div class="text-slate-600 mt-1">高雄 (KHH) ➔ 關西機場 (KIX)</div>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80">
+          <div class="text-xs font-semibold text-amber-800 mb-1">🛫 回程航班（特別提醒）</div>
+          <div class="font-bold text-slate-800 text-base">星宇航空 STARLUX JX361</div>
+          <div class="text-slate-700 mt-1">13:15 神戶機場 (UKB) ➔ 高雄 (KHH)</div>
+          <div class="text-xs text-amber-900 mt-1.5 font-medium">⚠️ 神戶機場無電子登機證，須臨櫃領紙本並搭接駁巴士登機</div>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200/70">
+          <div class="text-xs font-semibold text-indigo-700 mb-1">🏠 5 晚連住據點</div>
+          <div class="font-bold text-slate-800 text-base">蒂諾米祖奇旅館 Tino Mizuki</div>
+          <div class="text-slate-600 mt-1">大阪「大正站」旁兩房一廳包棟別墅（連住 5 晚，附廚房與洗衣機）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、推薦交通票券方案（方案二）＋ 姬路城免劃位醒目提醒 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
+          </span>
+          <h2 class="font-bold text-base sm:text-lg text-slate-800">推薦交通方案（方案二）</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">免買廣域券・頻繁短程最划算</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-indigo-900">WEST QR JR 關西地區 4 日券</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-600 text-white shrink-0">Day 1–4</span>
+          </div>
+          <p class="text-slate-700">
+            大人 ¥6,700 × 3 ＋ 兒童 ¥3,350 × 1 ＝ <span class="text-red-700 font-bold">全家 ¥23,450</span>
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            於 Klook / KKday 購買手機 QR 版。涵蓋前四天 JR 關空快速、大阪環狀線與神戶線新快速。
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800">Suica / ICOCA 交通卡</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white shrink-0">Day 5–6 與非 JR</span>
+          </div>
+          <p class="text-slate-700">
+            iPhone 可直接於 <strong>Apple 錢包</strong>綁定並預先儲值。
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            用於 Day 5–6 JR 車資，以及全程大阪地下鐵、六甲山巴士與纜車、有馬高速巴士、神戶 Port Liner。
+          </p>
+        </div>
+      </div>
+
+      <!-- 醒目橘色／黃色提醒框（姬路城劃位說明） -->
+      <div class="p-4 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-400/90 shadow-sm">
+        <div class="flex items-start gap-3">
+          <div class="shrink-0 w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-base shadow-sm mt-0.5">
+            !
+          </div>
+          <div class="text-sm space-y-1">
+            <h3 class="font-bold text-amber-950 text-base">
+              去姬路城需要劃位嗎？ ➔ <span class="text-orange-700 underline decoration-orange-500 decoration-2 underline-offset-4">不需要！</span>
+            </h3>
+            <p class="text-slate-800 leading-relaxed">
+              搭乘 <strong>JR 神戶線「新快速」全車自由席免劃位</strong>，直接掃 WEST QR 碼進站即可（注意：本券<strong>不可搭乘新幹線</strong>；去程建議提早 5–10 分鐘到大阪站月台排隊較易有座位）。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三、即時班表查詢快捷區（8 個官方連結） -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <button onclick="toggleTimetableSection()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </span>
+          <div>
+            <h2 class="font-bold text-base text-slate-800">即時班表查詢快捷區</h2>
+            <p class="text-xs text-slate-500">點擊直接開啟日本官方時刻表與即時動態（新分頁）</p>
+          </div>
+        </div>
+        <svg id="timetable-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+      </button>
+
+      <div id="timetable-grid" class="px-5 pb-5 pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs sm:text-sm">
+        <a href="https://www.train-guide.westjr.co.jp/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-medium transition">
+          <span>🚆 JR 西日本列車即時位置</span>
+          <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <a href="https://www.jr-odekake.net/railroad/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-medium transition">
+          <span>🕒 JR 西日本時刻表與轉乘</span>
+          <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <a href="https://www.rokkocable.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-medium transition">
+          <span>🚠 六甲電纜車＆山上巴士</span>
+          <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <a href="https://koberope.jp/rokko/price" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-medium transition">
+          <span>🚡 六甲有馬空中纜車時刻表</span>
+          <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <a href="https://www.hankyu-kankobus.co.jp/highway/timetable/AO/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-medium transition">
+          <span>🚌 阪急高速巴士（有馬➔大阪）</span>
+          <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <a href="https://timetable.nishinihonjrbus.co.jp/timeline/5-4-D-1Arima.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-medium transition">
+          <span>🚌 西日本 JR 巴士（有馬➔大阪）</span>
+          <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <a href="https://ekitan.com/timetable/railway/line/21200" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-medium transition">
+          <span>🚝 Port Liner（三宮➔神戶機場）</span>
+          <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <a href="https://subway.osakametro.co.jp/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-medium transition">
+          <span>🚇 大阪地下鐵時刻表</span>
+          <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- 四、六天詳細可編修行程 -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl font-bold text-slate-800">每日詳細行程表</h2>
+          <span class="text-xs text-slate-500 hidden sm:inline">點擊「編輯」即時修改，支援排序與家人備忘錄</span>
+        </div>
+
+        <div class="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs sm:text-sm font-medium">
+          <button id="btn-mode-tabs" onclick="setViewMode('tabs')" class="px-3.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold transition">單日分頁</button>
+          <button id="btn-mode-all" onclick="setViewMode('all')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">全部展開</button>
+        </div>
+      </div>
+
+      <!-- 單日頁籤導覽列 -->
+      <div id="day-tabs-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="selectDay(0)" class="shrink-0 px-4 py-2.5 rounded-xl border text-left transition bg-slate-800 text-white border-slate-800 shadow-sm">
+            <div class="text-xs font-bold text-indigo-300">Day 1</div>
+            <div class="text-sm font-bold whitespace-nowrap">1/26 (二)</div>
+          </button>
+        
+          <button onclick="selectDay(1)" class="shrink-0 px-4 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40">
+            <div class="text-xs font-bold text-indigo-600">Day 2</div>
+            <div class="text-sm font-bold whitespace-nowrap">1/27 (三)</div>
+          </button>
+        
+          <button onclick="selectDay(2)" class="shrink-0 px-4 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40">
+            <div class="text-xs font-bold text-indigo-600">Day 3</div>
+            <div class="text-sm font-bold whitespace-nowrap">1/28 (四)</div>
+          </button>
+        
+          <button onclick="selectDay(3)" class="shrink-0 px-4 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40">
+            <div class="text-xs font-bold text-indigo-600">Day 4</div>
+            <div class="text-sm font-bold whitespace-nowrap">1/29 (五)</div>
+          </button>
+        
+          <button onclick="selectDay(4)" class="shrink-0 px-4 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40">
+            <div class="text-xs font-bold text-indigo-600">Day 5</div>
+            <div class="text-sm font-bold whitespace-nowrap">1/30 (六)</div>
+          </button>
+        
+          <button onclick="selectDay(5)" class="shrink-0 px-4 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40">
+            <div class="text-xs font-bold text-indigo-600">Day 6</div>
+            <div class="text-sm font-bold whitespace-nowrap">1/31 (日)</div>
+          </button>
+        </div>
+
+      <!-- 行程卡片容器 -->
+      <div id="days-container" class="space-y-6">
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-5 py-4 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-white text-xs font-bold">Day 1</span>
+                <span class="text-sm font-bold text-indigo-700">1/26 (二)</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">JR 4日券 Day 1</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-800 mt-1">抵達大阪・大正周邊暖身</h3>
+            </div>
+            <button onclick="openAddModal(0)" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold transition border border-indigo-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+              新增行程
+            </button>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            
+                <div class="p-4 sm:p-5 hover:bg-slate-50/60 transition">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="flex-1 space-y-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm min-w-[64px] justify-center">
+                          下午
+                        </span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md border bg-sky-100 text-sky-800 border-sky-200">
+                          交通
+                        </span>
+                        <h4 class="font-bold text-base text-slate-900">關西機場 (KIX) ➔ 大正站</h4>
+                      </div>
+
+                      
+                        <div class="flex items-start gap-2 text-xs sm:text-sm text-sky-900 bg-sky-50/70 border border-sky-100 rounded-xl px-3 py-2">
+                          <span class="shrink-0 mt-0.5">🚆</span>
+                          <span class="leading-relaxed">JR 關空快速直達免換車，約 65 分鐘（使用 JR 4 日券）</span>
+                        </div>
+                      
+
+                      
+                        <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pl-1">
+                          推兩大行李直達最省力，免在市區大站轉乘。
+                        </div>
+                      
+
+                      
+                        <div class="pt-1">
+                          <a href="https://www.jr-odekake.net/railroad/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            查詢即時班表 / 相關資訊
+                          </a>
+                        </div>
+                      
+                    </div>
+
+                    <div class="flex sm:flex-col items-center gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                      <div class="flex items-center gap-1">
+                        <button onclick="moveItem(0, 0, -1)" disabled="" class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 transition" title="上移">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path></svg>
+                        </button>
+                        <button onclick="moveItem(0, 0, 1)" class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 transition" title="下移">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-1 ml-auto sm:ml-0">
+                        <button onclick="openEditModal(0, 0)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs font-semibold transition">
+                          編輯
+                        </button>
+                        <button onclick="confirmDeleteItem(0, 0)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="刪除">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              
+                <div class="p-4 sm:p-5 hover:bg-slate-50/60 transition">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="flex-1 space-y-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm min-w-[64px] justify-center">
+                          傍晚
+                        </span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md border bg-slate-200 text-slate-800 border-slate-300">
+                          航班住宿
+                        </span>
+                        <h4 class="font-bold text-base text-slate-900">Tino Mizuki Check-in 放行李</h4>
+                      </div>
+
+                      
+                        <div class="flex items-start gap-2 text-xs sm:text-sm text-sky-900 bg-sky-50/70 border border-sky-100 rounded-xl px-3 py-2">
+                          <span class="shrink-0 mt-0.5">🚆</span>
+                          <span class="leading-relaxed">大正站旁步行抵達</span>
+                        </div>
+                      
+
+                      
+                        <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pl-1">
+                          連住 5 晚兩房一廳包棟別墅（附廚房與洗衣機），先安頓行李稍作休息。
+                        </div>
+                      
+
+                      
+                    </div>
+
+                    <div class="flex sm:flex-col items-center gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                      <div class="flex items-center gap-1">
+                        <button onclick="moveItem(0, 1, -1)" class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 transition" title="上移">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path></svg>
+                        </button>
+                        <button onclick="moveItem(0, 1, 1)" class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 transition" title="下移">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-1 ml-auto sm:ml-0">
+                        <button onclick="openEditModal(0, 1)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs font-semibold transition">
+                          編輯
+                        </button>
+                        <button onclick="confirmDeleteItem(0, 1)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="刪除">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              
+                <div class="p-4 sm:p-5 hover:bg-slate-50/60 transition">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="flex-1 space-y-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm min-w-[64px] justify-center">
+                          晚上
+                        </span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md border bg-amber-100 text-amber-800 border-amber-200">
+                          美食
+                        </span>
+                        <h4 class="font-bold text-base text-slate-900">AEON Mall 大阪巨蛋城 ＆ TUGBOAT TAISHO 大正拖船碼頭</h4>
+                      </div>
+
+                      
+                        <div class="flex items-start gap-2 text-xs sm:text-sm text-sky-900 bg-sky-50/70 border border-sky-100 rounded-xl px-3 py-2">
+                          <span class="shrink-0 mt-0.5">🚆</span>
+                          <span class="leading-relaxed">從大正站步行約 5–7 分鐘</span>
+                        </div>
+                      
+
+                      
+                        <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pl-1">
+                          先在 AEON Mall 超市採買早餐食材，晚餐於河岸文青美食聚落 TUGBOAT TAISHO（大正拖船碼頭）享用大阪燒、拉麵或漢堡。
+                        </div>
+                      
+
+                      
+                    </div>
+
+                    <div class="flex sm:flex-col items-center gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                      <div class="flex items-center gap-1">
+                        <button onclick="moveItem(0, 2, -1)" class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 transition" title="上移">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path></svg>
+                        </button>
+                        <button onclick="moveItem(0, 2, 1)" disabled="" class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 transition" title="下移">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-1 ml-auto sm:ml-0">
+                        <button onclick="openEditModal(0, 2)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs font-semibold transition">
+                          編輯
+                        </button>
+                        <button onclick="confirmDeleteItem(0, 2)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="刪除">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              
+          </div>
+
+          <!-- 家人討論區 / 備忘錄 -->
+          <div class="px-5 py-4 bg-amber-50/50 border-t border-amber-200/60">
+            <label class="flex items-center gap-1.5 text-xs font-bold text-amber-900 mb-1.5">
+              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+              Day 1 家人討論區 / 備忘錄（自動儲存）
+            </label>
+            <textarea oninput="updateDayMemo(0, this.value)" rows="2" placeholder="輸入這天的想法：例如太太想逛的店、小孩想吃的點心、或想微調的時間..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-200 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 五、行前待辦檢核表 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+          </span>
+          <h2 class="font-bold text-lg text-slate-800">行前待辦檢核表</h2>
+        </div>
+        <span id="checklist-progress" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 / 6 已完成</span>
+      </div>
+
+      <div id="checklist-container" class="space-y-2">
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border transition bg-white border-slate-200 hover:border-indigo-300">
+          <label class="flex items-start gap-3 flex-1 cursor-pointer select-none">
+            <input type="checkbox" onchange="toggleChecklist(0)" class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <span class="text-sm leading-relaxed text-slate-700">
+              盡快辦理 2027/6 到期護照換發（亞航規定須滿 6 個月效期），領照後於亞航與星宇官網更新護照號碼
+            </span>
+          </label>
+          <button onclick="deleteChecklist(0)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="刪除此待辦">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border transition bg-white border-slate-200 hover:border-indigo-300">
+          <label class="flex items-start gap-3 flex-1 cursor-pointer select-none">
+            <input type="checkbox" onchange="toggleChecklist(1)" class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <span class="text-sm leading-relaxed text-slate-700">
+              提前預約 Day 4 神戶牛午間套餐（Steak Land / 吉祥吉 / Mouriya）
+            </span>
+          </label>
+          <button onclick="deleteChecklist(1)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="刪除此待辦">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border transition bg-white border-slate-200 hover:border-indigo-300">
+          <label class="flex items-start gap-3 flex-1 cursor-pointer select-none">
+            <input type="checkbox" onchange="toggleChecklist(2)" class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <span class="text-sm leading-relaxed text-slate-700">
+              於 Klook / KKday 購買 WEST QR JR 關西地區 4 日券（3 大 1 小）
+            </span>
+          </label>
+          <button onclick="deleteChecklist(2)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="刪除此待辦">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border transition bg-white border-slate-200 hover:border-indigo-300">
+          <label class="flex items-start gap-3 flex-1 cursor-pointer select-none">
+            <input type="checkbox" onchange="toggleChecklist(3)" class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <span class="text-sm leading-relaxed text-slate-700">
+              iPhone Apple 錢包綁定 Suica / ICOCA 並預先儲值
+            </span>
+          </label>
+          <button onclick="deleteChecklist(3)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="刪除此待辦">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border transition bg-white border-slate-200 hover:border-indigo-300">
+          <label class="flex items-start gap-3 flex-1 cursor-pointer select-none">
+            <input type="checkbox" onchange="toggleChecklist(4)" class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <span class="text-sm leading-relaxed text-slate-700">
+              攜帶 16 歲兒子學生證（大阪城門票享高中生優惠）
+            </span>
+          </label>
+          <button onclick="deleteChecklist(4)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="刪除此待辦">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border transition bg-white border-slate-200 hover:border-indigo-300">
+          <label class="flex items-start gap-3 flex-1 cursor-pointer select-none">
+            <input type="checkbox" onchange="toggleChecklist(5)" class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <span class="text-sm leading-relaxed text-slate-700">
+              準備防滑保暖鞋與防水手套（Day 3 六甲山玩雪使用）
+            </span>
+          </label>
+          <button onclick="deleteChecklist(5)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="刪除此待辦">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="addChecklistItem(event)" class="flex gap-2 pt-2">
+        <input id="new-checklist-input" type="text" placeholder="新增行前待辦事項（例如：購買日本上網卡、預約機場接送...）" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition shrink-0">
+          ＋ 新增
+        </button>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 mt-10 text-center text-xs text-slate-400 space-y-1">
+    <p>2027 關西冬日家庭行互動行程表｜所有修改自動儲存於本機瀏覽器</p>
+    <p>要分享最新討論結果給家人，請點擊頂部「匯出最新 HTML 檔」並直接透過 LINE 傳送檔案</p>
+  </footer>
+
+  <!-- 編輯 / 新增行程項目彈窗 -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="modal-title" class="font-bold text-lg text-slate-800">編輯行程項目</h3>
+        <button onclick="closeEditModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <form id="edit-form" onsubmit="saveItemForm(event)" class="p-5 space-y-4 text-sm">
+        <input type="hidden" id="edit-day-idx">
+        <input type="hidden" id="edit-item-idx">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">時間</label>
+            <input id="field-time" type="text" required="" placeholder="例如：08:30 或 下午" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">類型標籤</label>
+            <select id="field-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+              <option value="景點">景點</option>
+              <option value="交通">交通</option>
+              <option value="美食">美食</option>
+              <option value="購物">購物</option>
+              <option value="玩雪泡湯">玩雪泡湯</option>
+              <option value="航班住宿">航班住宿</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">地點 / 活動名稱</label>
+          <input id="field-title" type="text" required="" placeholder="例如：姬路城 ＋ 好古園" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">交通與時間估算（選填）</label>
+          <textarea id="field-transport" rows="2" placeholder="例如：JR 環狀線轉神戶線新快速，約 40 分鐘" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">用餐推薦 / 備註說明</label>
+          <textarea id="field-notes" rows="3" placeholder="輸入餐廳名單、必買清單或注意事項..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">查詢連結 URL（選填）</label>
+          <input id="field-link" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">取消</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition shadow-sm">儲存變更</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 通用確認彈窗 -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
+      <h3 id="confirm-title" class="font-bold text-lg text-slate-800">確認操作</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">取消</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-medium transition">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示容器 -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- 獨立 JSON 資料儲存區（匯出最新 HTML 時僅更新此標籤內容） -->
+  <script id="itinerary-data" type="application/json">
+{
+  "version": 2,
+  "lastModified": 1797166555703,
+  "days": [
+    {
+      "id": "day1",
+      "dayLabel": "Day 1",
+      "date": "1/26 (二)",
+      "title": "抵達大阪・大正周邊暖身",
+      "passTag": "JR 4日券 Day 1",
+      "memo": "",
+      "items": [
+        {
+          "time": "下午",
+          "type": "交通",
+          "title": "關西機場 (KIX) ➔ 大正站",
+          "transport": "JR 關空快速直達免換車，約 65 分鐘（使用 JR 4 日券）",
+          "notes": "推兩大行李直達最省力，免在市區大站轉乘。",
+          "link": "https://www.jr-odekake.net/railroad/"
+        },
+        {
+          "time": "傍晚",
+          "type": "航班住宿",
+          "title": "Tino Mizuki Check-in 放行李",
+          "transport": "大正站旁步行抵達",
+          "notes": "連住 5 晚兩房一廳包棟別墅（附廚房與洗衣機），先安頓行李稍作休息。",
+          "link": ""
+        },
+        {
+          "time": "晚上",
+          "type": "美食",
+          "title": "AEON Mall 大阪巨蛋城 ＆ TUGBOAT TAISHO 大正拖船碼頭",
+          "transport": "從大正站步行約 5–7 分鐘",
+          "notes": "先在 AEON Mall 超市採買早餐食材，晚餐於河岸文青美食聚落 TUGBOAT TAISHO（大正拖船碼頭）享用大阪燒、拉麵或漢堡。",
+          "link": ""
+        }
+      ]
+    },
+    {
+      "id": "day2",
+      "dayLabel": "Day 2",
+      "date": "1/27 (三)",
+      "title": "世界遺產・姬路城",
+      "passTag": "JR 4日券 Day 2｜免劃位",
+      "memo": "",
+      "items": [
+        {
+          "time": "08:30",
+          "type": "交通",
+          "title": "大正 ➔ 大阪轉 JR 神戶線「新快速」直達姬路",
+          "transport": "總車程約 75–80 分鐘（使用 JR 4 日券，全車自由席免劃位）",
+          "notes": "注意：本券不可搭乘新幹線；建議提早 5–10 分鐘到大阪站月台排隊較易一家人相鄰而坐。",
+          "link": "https://www.jr-odekake.net/railroad/"
+        },
+        {
+          "time": "10:00",
+          "type": "景點",
+          "title": "姬路城 ＋ 好古園日式庭園",
+          "transport": "姬路站步行約 15 分鐘（或搭神姬巴士 5 分）",
+          "notes": "姬路城 18 歲以下免門票（16 歲與 10 歲孩子免費，請帶護照備查），登天守閣需脫鞋建議穿好穿脫保暖襪。",
+          "link": ""
+        },
+        {
+          "time": "12:30",
+          "type": "美食",
+          "title": "姬路午餐推薦",
+          "transport": "姬路站前／商店街步行可達",
+          "notes": "① やま義（Yamayoshi）：星鰻飯／姬路關東煮。\n② 紅寶石（紅宝石）：平價人氣洋食，炸豬排與蛋包飯份量足。",
+          "link": ""
+        },
+        {
+          "time": "14:30",
+          "type": "購物",
+          "title": "姬路站 piole 商場／美雪通商店街漫步",
+          "transport": "回程可視體力於 JR「舞子站」免費下車看明石海峽大橋夕陽（4 日券免費進出）",
+          "notes": "悠閒喝咖啡、逛在地小店與採買和菓子。",
+          "link": ""
+        }
+      ]
+    },
+    {
+      "id": "day3",
+      "dayLabel": "Day 3",
+      "date": "1/28 (四)",
+      "title": "六甲山玩雪・有馬溫泉日歸泡湯",
+      "passTag": "JR 4日券 Day 3 ＋ Suica",
+      "memo": "",
+      "items": [
+        {
+          "time": "08:30",
+          "type": "交通",
+          "title": "大正 ➔ JR 六甲道站 ➔ 六甲山滑雪場",
+          "transport": "JR 至六甲道站（約 35 分，用 4 日券）➔ 神戶市巴士 16 號 ➔ 六甲電纜車 ➔ 山上巴士（總計約 85–90 分）",
+          "notes": "記得準備防滑保暖鞋、防水手套與毛帽。",
+          "link": "https://www.rokkocable.com/"
+        },
+        {
+          "time": "10:30",
+          "type": "玩雪泡湯",
+          "title": "六甲山滑雪場（玩雪盆／體驗滑雪）",
+          "transport": "雪場內活動",
+          "notes": "設有親子雪上樂園（Snow Land），午餐於場內 Alpengrose 餐廳吃熱騰騰咖哩飯或拉麵暖身。",
+          "link": ""
+        },
+        {
+          "time": "14:30",
+          "type": "交通",
+          "title": "搭六甲有馬空中纜車直達有馬溫泉",
+          "transport": "空中纜車約 12 分鐘（冬季末班約 17:10）",
+          "notes": "從山頂直接下山銜接有馬溫泉區，最省力且風景壯觀。",
+          "link": "https://koberope.jp/rokko/price"
+        },
+        {
+          "time": "15:00",
+          "type": "玩雪泡湯",
+          "title": "有馬溫泉老街散策 ＋ 日歸泡湯",
+          "transport": "有馬溫泉區步行",
+          "notes": "老街必吃現烤碳酸煎餅、竹中肉店可樂餅；日歸泡湯推薦「金之湯」或「太閤之湯」。",
+          "link": ""
+        },
+        {
+          "time": "18:00",
+          "type": "交通",
+          "title": "搭高速巴士直達大阪梅田 ➔ 晚餐 ➔ JR 回大正",
+          "transport": "阪急／JR 高速巴士直達梅田（約 60 分，約 ¥1,400，車上補眠）➔ JR 環狀線回大正（用 4 日券）",
+          "notes": "梅田晚餐推薦：龜王拉麵 或 阪神百貨地下美食街。",
+          "link": "https://www.hankyu-kankobus.co.jp/highway/timetable/AO/"
+        }
+      ]
+    },
+    {
+      "id": "day4",
+      "dayLabel": "Day 4",
+      "date": "1/29 (五)",
+      "title": "神戶慢活・神戶牛・購物①＆安利美特",
+      "passTag": "JR 4日券 Day 4",
+      "memo": "",
+      "items": [
+        {
+          "time": "09:00",
+          "type": "交通",
+          "title": "大正 ➔ 大阪轉 JR 新快速至三宮",
+          "transport": "約 40 分鐘（使用 JR 4 日券）",
+          "notes": "輕鬆出發，享受神戶悠閒步調。",
+          "link": "https://www.jr-odekake.net/railroad/"
+        },
+        {
+          "time": "10:00",
+          "type": "景點",
+          "title": "北野異人館街漫步",
+          "transport": "從三宮搭 City Loop 巴士或步行上坡約 15 分鐘",
+          "notes": "參觀歐風歷史建築與星巴克北野物語館。",
+          "link": ""
+        },
+        {
+          "time": "12:00",
+          "type": "美食",
+          "title": "神戶牛午間套餐（強烈建議提前預約）",
+          "transport": "三宮站周邊步行可達",
+          "notes": "推薦名單：Steak Land（CP 值高）、神戶牛 吉祥吉 或 Mouriya（肉質細緻）。",
+          "link": ""
+        },
+        {
+          "time": "14:00",
+          "type": "購物",
+          "title": "★ 太太悠閒購物半天 ① ＆ ★ 兒子動漫時間",
+          "transport": "三宮中心街・神戶 BAL・Center Plaza 全區步行可達",
+          "notes": "・太太：三宮中心街、神戶 BAL、5 層樓 UNIQLO、3COINS、Standard Products。\n・兒子：Center Plaza 3 樓「安利美特三宮店」與動漫扭蛋賣場。",
+          "link": ""
+        },
+        {
+          "time": "18:00",
+          "type": "美食",
+          "title": "神戶晚餐 ➔ 搭 JR 返回大正",
+          "transport": "JR 新快速回大阪轉大正（約 40 分，使用 JR 4 日券）",
+          "notes": "晚餐推薦：南京町老祥記豬肉包＋赤萬餃子，或神戶牛丼廣重。",
+          "link": ""
+        }
+      ]
+    },
+    {
+      "id": "day5",
+      "dayLabel": "Day 5",
+      "date": "1/30 (六)",
+      "title": "大阪城・天王寺阿倍野購物②",
+      "passTag": "Suica / ICOCA",
+      "memo": "",
+      "items": [
+        {
+          "time": "09:00",
+          "type": "景點",
+          "title": "大正 ➔ 大阪城天守閣",
+          "transport": "JR 大阪環狀線直達「大阪城公園站」（約 18 分，刷 Suica），出站步行約 15–20 分",
+          "notes": "館內有電梯很好走；16 歲兒子帶學生證享高中生優惠 ¥600、10 歲女兒免費。",
+          "link": "https://www.jr-odekake.net/railroad/"
+        },
+        {
+          "time": "12:00",
+          "type": "美食",
+          "title": "JR 直達天王寺站 ➔ 午餐推薦",
+          "transport": "JR 環狀線直達天王寺站（13 分，¥180）",
+          "notes": "午餐推薦：利久牛舌 或 グリル東洋亭（百年洋食鋁箔包漢堡排）。",
+          "link": ""
+        },
+        {
+          "time": "13:30",
+          "type": "購物",
+          "title": "★ 太太悠閒購物半天 ② ＆ 兒子加碼安利美特",
+          "transport": "天王寺站天橋與地下道串聯",
+          "notes": "・太太：阿倍野近鐵百貨（家居廚具/MUJI/Loft）、Q's Mall、天王寺 MIO。\n・兒子：加碼逛商圈內「安利美特天王寺店」。",
+          "link": ""
+        },
+        {
+          "time": "17:30",
+          "type": "景點",
+          "title": "阿倍野 HARUKAS 300 展望台看夜景 ➔ 返回大正站",
+          "transport": "視體力登展望台；搭 JR 環狀線直達大正站（僅 6 分鐘）",
+          "notes": "離民宿超近，買太多戰利品也能隨時先提回民宿放。",
+          "link": ""
+        }
+      ]
+    },
+    {
+      "id": "day6",
+      "dayLabel": "Day 6",
+      "date": "1/31 (日)",
+      "title": "從容返程・神戶機場起飛",
+      "passTag": "Suica / ICOCA",
+      "memo": "",
+      "items": [
+        {
+          "time": "08:30",
+          "type": "航班住宿",
+          "title": "民宿享用早餐、整理行李",
+          "transport": "Tino Mizuki 民宿",
+          "notes": "最後檢查全員護照、隨身物品與退房手續。",
+          "link": ""
+        },
+        {
+          "time": "09:40",
+          "type": "交通",
+          "title": "退房出發：大正 ➔ 大阪 ➔ 三宮 ➔ 神戶機場 (UKB)",
+          "transport": "JR 環狀線至大阪（10 分）➔ JR 新快速至三宮（22 分）➔ 轉 Port Liner 港灣人工島線（18 分，¥340，總計約 65 分）",
+          "notes": "Port Liner 沿途跨越海港風景漂亮，直達航廈大廳。",
+          "link": "https://ekitan.com/timetable/railway/line/21200"
+        },
+        {
+          "time": "11:00",
+          "type": "航班住宿",
+          "title": "抵達神戶機場（UKB）臨櫃報到＆早午餐",
+          "transport": "神戶機場航廈",
+          "notes": "⚠️ 須臨櫃領取紙本登機證（無電子登機證），報到後至 3 樓神戶洋食廚房用餐、採買神戶布丁／法蘭酥。",
+          "link": ""
+        },
+        {
+          "time": "13:15",
+          "type": "航班住宿",
+          "title": "搭乘星宇航空 JX361 返回高雄",
+          "transport": "無空橋，須搭乘接駁巴士登機",
+          "notes": "平安愉快返抵高雄溫暖的家！",
+          "link": ""
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "id": "c1",
+      "text": "盡快辦理 2027/6 到期護照換發（亞航規定須滿 6 個月效期），領照後於亞航與星宇官網更新護照號碼",
+      "done": false
+    },
+    {
+      "id": "c2",
+      "text": "提前預約 Day 4 神戶牛午間套餐（Steak Land / 吉祥吉 / Mouriya）",
+      "done": false
+    },
+    {
+      "id": "c3",
+      "text": "於 Klook / KKday 購買 WEST QR JR 關西地區 4 日券（3 大 1 小）",
+      "done": false
+    },
+    {
+      "id": "c4",
+      "text": "iPhone Apple 錢包綁定 Suica / ICOCA 並預先儲值",
+      "done": false
+    },
+    {
+      "id": "c5",
+      "text": "攜帶 16 歲兒子學生證（大阪城門票享高中生優惠）",
+      "done": false
+    },
+    {
+      "id": "c6",
+      "text": "準備防滑保暖鞋與防水手套（Day 3 六甲山玩雪使用）",
+      "done": false
+    }
+  ]
+}
+  </script>
+
+  <!-- 主應用程式邏輯（嚴格避免任何字面 script 結束標籤） -->
+  <script>
+    const STORAGE_KEY = 'kansai_2027_winter_itinerary_v2';
+    let defaultDataSnapshot = null;
+    let itineraryData = null;
+    let currentViewMode = 'tabs';
+    let activeDayIndex = 0;
+    let confirmCallback = null;
+
+    const TYPE_STYLES = {
+      '景點': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+      '交通': 'bg-sky-100 text-sky-800 border-sky-200',
+      '美食': 'bg-amber-100 text-amber-800 border-amber-200',
+      '購物': 'bg-rose-100 text-rose-800 border-rose-200',
+      '玩雪泡湯': 'bg-cyan-100 text-cyan-800 border-cyan-200',
+      '航班住宿': 'bg-slate-200 text-slate-800 border-slate-300'
+    };
+
+    // 讀取內嵌於 JSON 標籤中的資料
+    function readEmbeddedData() {
+      try {
+        const el = document.getElementById('itinerary-data');
+        if (el && el.textContent.trim()) {
+          return JSON.parse(el.textContent);
+        }
+      } catch (e) {
+        console.error('解析內嵌 JSON 失敗', e);
+      }
+      return null;
+    }
+
+    // 初始化應用程式
+    function initApp() {
+      const embedded = readEmbeddedData();
+      defaultDataSnapshot = embedded ? JSON.parse(JSON.stringify(embedded)) : { days: [], checklist: [] };
+
+      let localData = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) localData = JSON.parse(raw);
+      } catch (e) {
+        console.warn('無法讀取 localStorage', e);
+      }
+
+      // 若檔案內嵌的版本比 localStorage 更新，優先載入檔案內嵌版本
+      if (embedded && (!localData || (embedded.lastModified || 0) > (localData.lastModified || 0))) {
+        itineraryData = JSON.parse(JSON.stringify(embedded));
+        saveToStorage(false);
+      } else if (localData && Array.isArray(localData.days)) {
+        itineraryData = localData;
+      } else {
+        itineraryData = JSON.parse(JSON.stringify(defaultDataSnapshot));
+      }
+
+      renderAll();
+    }
+
+    function saveToStorage(updateTimestamp = true) {
+      if (updateTimestamp) {
+        itineraryData.lastModified = Date.now();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(itineraryData));
+      } catch (e) {
+        console.warn('儲存至 localStorage 失敗', e);
+      }
+    }
+
+    // 渲染所有區塊
+    function renderAll() {
+      updateViewModeButtons();
+      renderDayTabs();
+      renderDays();
+      renderChecklist();
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      updateViewModeButtons();
+      renderDays();
+    }
+
+    function updateViewModeButtons() {
+      const btnTabs = document.getElementById('btn-mode-tabs');
+      const btnAll = document.getElementById('btn-mode-all');
+      const tabsBar = document.getElementById('day-tabs-bar');
+
+      if (currentViewMode === 'tabs') {
+        btnTabs.className = 'px-3.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold transition';
+        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        tabsBar.classList.remove('hidden');
+      } else {
+        btnAll.className = 'px-3.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold transition';
+        btnTabs.className = 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        tabsBar.classList.add('hidden');
+      }
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('day-tabs-bar');
+      container.innerHTML = itineraryData.days.map((day, idx) => {
+        const isActive = idx === activeDayIndex;
+        return `
+          <button onclick="selectDay(${idx})" class="shrink-0 px-4 py-2.5 rounded-xl border text-left transition ${
+            isActive
+              ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
+          }">
+            <div class="text-xs font-bold ${isActive ? 'text-indigo-300' : 'text-indigo-600'}">${escapeHTML(day.dayLabel)}</div>
+            <div class="text-sm font-bold whitespace-nowrap">${escapeHTML(day.date)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(idx) {
+      activeDayIndex = idx;
+      renderDayTabs();
+      renderDays();
+    }
+
+    function renderDays() {
+      const container = document.getElementById('days-container');
+      if (!itineraryData.days || itineraryData.days.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const daysToRender = currentViewMode === 'tabs'
+        ? [{ day: itineraryData.days[activeDayIndex], idx: activeDayIndex }]
+        : itineraryData.days.map((day, idx) => ({ day, idx }));
+
+      container.innerHTML = daysToRender.map(({ day, idx }) => `
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-5 py-4 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-white text-xs font-bold">${escapeHTML(day.dayLabel)}</span>
+                <span class="text-sm font-bold text-indigo-700">${escapeHTML(day.date)}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">${escapeHTML(day.passTag)}</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-800 mt-1">${escapeHTML(day.title)}</h3>
+            </div>
+            <button onclick="openAddModal(${idx})" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold transition border border-indigo-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              新增行程
+            </button>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            ${day.items.length === 0 ? `
+              <div class="p-8 text-center text-slate-400 text-sm">這天目前沒有行程，點擊右上角「新增行程」加入活動。</div>
+            ` : day.items.map((item, itemIdx) => {
+              const badgeStyle = TYPE_STYLES[item.type] || 'bg-slate-100 text-slate-700 border-slate-200';
+              return `
+                <div class="p-4 sm:p-5 hover:bg-slate-50/60 transition">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="flex-1 space-y-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm min-w-[64px] justify-center">
+                          ${escapeHTML(item.time)}
+                        </span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md border ${badgeStyle}">
+                          ${escapeHTML(item.type)}
+                        </span>
+                        <h4 class="font-bold text-base text-slate-900">${escapeHTML(item.title)}</h4>
+                      </div>
+
+                      ${item.transport ? `
+                        <div class="flex items-start gap-2 text-xs sm:text-sm text-sky-900 bg-sky-50/70 border border-sky-100 rounded-xl px-3 py-2">
+                          <span class="shrink-0 mt-0.5">🚆</span>
+                          <span class="leading-relaxed">${escapeHTML(item.transport)}</span>
+                        </div>
+                      ` : ''}
+
+                      ${item.notes ? `
+                        <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pl-1">
+                          ${escapeHTML(item.notes)}
+                        </div>
+                      ` : ''}
+
+                      ${item.link ? `
+                        <div class="pt-1">
+                          <a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                            查詢即時班表 / 相關資訊
+                          </a>
+                        </div>
+                      ` : ''}
+                    </div>
+
+                    <div class="flex sm:flex-col items-center gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                      <div class="flex items-center gap-1">
+                        <button onclick="moveItem(${idx}, ${itemIdx}, -1)" ${itemIdx === 0 ? 'disabled' : ''} class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 transition" title="上移">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                        </button>
+                        <button onclick="moveItem(${idx}, ${itemIdx}, 1)" ${itemIdx === day.items.length - 1 ? 'disabled' : ''} class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-30 transition" title="下移">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-1 ml-auto sm:ml-0">
+                        <button onclick="openEditModal(${idx}, ${itemIdx})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs font-semibold transition">
+                          編輯
+                        </button>
+                        <button onclick="confirmDeleteItem(${idx}, ${itemIdx})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="刪除">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 家人討論區 / 備忘錄 -->
+          <div class="px-5 py-4 bg-amber-50/50 border-t border-amber-200/60">
+            <label class="flex items-center gap-1.5 text-xs font-bold text-amber-900 mb-1.5">
+              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              ${escapeHTML(day.dayLabel)} 家人討論區 / 備忘錄（自動儲存）
+            </label>
+            <textarea
+              oninput="updateDayMemo(${idx}, this.value)"
+              rows="2"
+              placeholder="輸入這天的想法：例如太太想逛的店、小孩想吃的點心、或想微調的時間..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-200 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            >${escapeHTML(day.memo || '')}</textarea>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // 行程項目新增 / 編輯 / 排序 / 刪除
+    function openAddModal(dayIdx) {
+      document.getElementById('modal-title').textContent = `新增 ${itineraryData.days[dayIdx].dayLabel} 行程項目`;
+      document.getElementById('edit-day-idx').value = dayIdx;
+      document.getElementById('edit-item-idx').value = -1;
+      document.getElementById('field-time').value = '';
+      document.getElementById('field-type').value = '景點';
+      document.getElementById('field-title').value = '';
+      document.getElementById('field-transport').value = '';
+      document.getElementById('field-notes').value = '';
+      document.getElementById('field-link').value = '';
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditModal(dayIdx, itemIdx) {
+      const item = itineraryData.days[dayIdx].items[itemIdx];
+      document.getElementById('modal-title').textContent = `編輯 ${itineraryData.days[dayIdx].dayLabel} 行程項目`;
+      document.getElementById('edit-day-idx').value = dayIdx;
+      document.getElementById('edit-item-idx').value = itemIdx;
+      document.getElementById('field-time').value = item.time || '';
+      document.getElementById('field-type').value = item.type || '景點';
+      document.getElementById('field-title').value = item.title || '';
+      document.getElementById('field-transport').value = item.transport || '';
+      document.getElementById('field-notes').value = item.notes || '';
+      document.getElementById('field-link').value = item.link || '';
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveItemForm(e) {
+      e.preventDefault();
+      const dayIdx = parseInt(document.getElementById('edit-day-idx').value, 10);
+      const itemIdx = parseInt(document.getElementById('edit-item-idx').value, 10);
+
+      const newItem = {
+        time: document.getElementById('field-time').value.trim(),
+        type: document.getElementById('field-type').value,
+        title: document.getElementById('field-title').value.trim(),
+        transport: document.getElementById('field-transport').value.trim(),
+        notes: document.getElementById('field-notes').value.trim(),
+        link: document.getElementById('field-link').value.trim()
+      };
+
+      if (itemIdx === -1) {
+        itineraryData.days[dayIdx].items.push(newItem);
+        showToast('已新增行程項目');
+      } else {
+        itineraryData.days[dayIdx].items[itemIdx] = newItem;
+        showToast('已更新行程項目');
+      }
+
+      saveToStorage();
+      closeEditModal();
+      renderDays();
+    }
+
+    function moveItem(dayIdx, itemIdx, direction) {
+      const items = itineraryData.days[dayIdx].items;
+      const targetIdx = itemIdx + direction;
+      if (targetIdx < 0 || targetIdx >= items.length) return;
+      [items[itemIdx], items[targetIdx]] = [items[targetIdx], items[itemIdx]];
+      saveToStorage();
+      renderDays();
+    }
+
+    function confirmDeleteItem(dayIdx, itemIdx) {
+      const item = itineraryData.days[dayIdx].items[itemIdx];
+      openConfirmModal(
+        '刪除行程項目',
+        `確定要刪除「${item.title}」嗎？`,
+        () => {
+          itineraryData.days[dayIdx].items.splice(itemIdx, 1);
+          saveToStorage();
+          renderDays();
+          showToast('已刪除該行程項目');
+        }
+      );
+    }
+
+    function updateDayMemo(dayIdx, value) {
+      itineraryData.days[dayIdx].memo = value;
+      saveToStorage();
+    }
+
+    // 行前待辦檢核表
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      const total = itineraryData.checklist.length;
+      const doneCount = itineraryData.checklist.filter(c => c.done).length;
+      document.getElementById('checklist-progress').textContent = `${doneCount} / ${total} 已完成`;
+
+      container.innerHTML = itineraryData.checklist.map((item, idx) => `
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border transition ${
+          item.done ? 'bg-slate-50 border-slate-200/70' : 'bg-white border-slate-200 hover:border-indigo-300'
+        }">
+          <label class="flex items-start gap-3 flex-1 cursor-pointer select-none">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist(${idx})" class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <span class="text-sm leading-relaxed ${item.done ? 'line-through text-slate-400' : 'text-slate-700'}">
+              ${escapeHTML(item.text)}
+            </span>
+          </label>
+          <button onclick="deleteChecklist(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="刪除此待辦">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleChecklist(idx) {
+      itineraryData.checklist[idx].done = !itineraryData.checklist[idx].done;
+      saveToStorage();
+      renderChecklist();
+    }
+
+    function addChecklistItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-checklist-input');
+      const text = input.value.trim();
+      if (!text) return;
+      itineraryData.checklist.push({ id: 'c_' + Date.now(), text, done: false });
+      input.value = '';
+      saveToStorage();
+      renderChecklist();
+      showToast('已新增待辦事項');
+    }
+
+    function deleteChecklist(idx) {
+      itineraryData.checklist.splice(idx, 1);
+      saveToStorage();
+      renderChecklist();
+    }
+
+    // 匯出最新獨立 HTML 檔案（安全替換 JSON 資料標籤，不碰主程式碼）
+    function exportUpdatedHTML() {
+      try {
+        saveToStorage(true);
+        const docClone = document.documentElement.cloneNode(true);
+
+        // 清除複製 DOM 中的暫時性彈窗與 Toast 狀態
+        const toastEl = docClone.querySelector('#toast-container');
+        if (toastEl) toastEl.innerHTML = '';
+
+        // 更新獨立 JSON 標籤內容，並將 '<' 轉義為 '\u003c' 確保絕不破壞 HTML 解析
+        const dataScript = docClone.querySelector('#itinerary-data');
+        if (dataScript) {
+          const safeJson = JSON.stringify(itineraryData, null, 2).replace(/</g, '\\u003c');
+          dataScript.textContent = '\n' + safeJson + '\n  ';
+        }
+
+        const finalHTML = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([finalHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '2027關西冬日家庭行_行程表.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast('已匯出最新 HTML 檔！可直接傳到 LINE 群組');
+      } catch (err) {
+        console.error(err);
+        showToast('匯出時發生錯誤，請稍後再試');
+      }
+    }
+
+    // 一鍵複製 LINE 討論文字摘要
+    function copyLineSummary() {
+      const lines = [];
+      lines.push('❄️ 2027 關西六天五夜冬日家庭行 ❄️');
+      lines.push('📅 2027/01/26 (二) ～ 01/31 (日)｜3大1小');
+      lines.push('✈️ 去程：亞航 高雄➔關西｜回程：星宇 JX361 13:15 神戶➔高雄');
+      lines.push('🏠 住宿：大阪大正站 Tino Mizuki（連住 5 晚）');
+      lines.push('🎫 票券：WEST QR JR 關西 4 日券（Day 1–4，全家 ¥23,450）＋ Suica/ICOCA');
+      lines.push('💡 姬路城搭 JR 新快速「全車自由席免劃位」！（不可搭新幹線）');
+      lines.push('');
+
+      itineraryData.days.forEach(day => {
+        lines.push(`━━━ ${day.dayLabel}｜${day.date} ${day.title} ━━━`);
+        day.items.forEach(item => {
+          lines.push(`• [${item.time}] ${item.title}`);
+          if (item.transport) lines.push(`  🚆 ${item.transport}`);
+          if (item.notes) {
+            lines.push(`  📝 ${item.notes.replace(/\n/g, ' / ')}`);
+          }
+        });
+        if (day.memo && day.memo.trim()) {
+          lines.push(`💬 家人討論：${day.memo.trim()}`);
+        }
+        lines.push('');
+      });
+
+      const pendingTodos = itineraryData.checklist.filter(c => !c.done);
+      if (pendingTodos.length > 0) {
+        lines.push('📌 尚未完成的行前待辦：');
+        pendingTodos.forEach(c => lines.push(`☐ ${c.text}`));
+      }
+
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製 LINE 討論文字！可直接貼到群組');
+      } catch (e) {
+        showToast('複製失敗，請手動選取複製');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // 還原預設行程與確認彈窗
+    function openResetModal() {
+      openConfirmModal(
+        '還原預設行程',
+        '確定要清除所有已修改的內容與家人備忘錄，還原回最初的預設行程嗎？',
+        () => {
+          itineraryData = JSON.parse(JSON.stringify(defaultDataSnapshot));
+          saveToStorage();
+          renderAll();
+          showToast('已還原為預設行程');
+        }
+      );
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function toggleTimetableSection() {
+      const grid = document.getElementById('timetable-grid');
+      const chevron = document.getElementById('timetable-chevron');
+      grid.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast-enter px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg border border-slate-700 whitespace-nowrap';
+      toast.textContent = msg;
+      container.innerHTML = '';
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+</body></html>
